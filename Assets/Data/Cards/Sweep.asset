@@ -15,7 +15,14 @@ MonoBehaviour:
   cardName: Sweep
   description: Deal 4 damage to all enemies.
   energyCost: 2
+  tier: 1
+  element: 0
+  type: 0
   target: 4
+  icon: {fileID: 0}
+  background: {fileID: -1908674622, guid: 1e9058872aba7134eb5278ee7a0b37d8, type: 3}
   effects:
   - type: 0
     amount: 4
+    status: 0
+    onCaster: 0

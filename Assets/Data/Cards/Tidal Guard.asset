@@ -22,6 +22,7 @@ MonoBehaviour:
   type: 1
   target: 1
   icon: {fileID: 0}
+  background: {fileID: -1800045635, guid: e473b1f02c26678468da70f4e1130643, type: 3}
   effects:
   - type: 1
     amount: 5
