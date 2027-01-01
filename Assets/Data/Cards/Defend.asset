@@ -15,7 +15,13 @@ MonoBehaviour:
   cardName: Defend
   description: Gain 5 block.
   energyCost: 1
-  target: 0
+  tier: 1
+  element: 0
+  type: 1
+  target: 1
+  icon: {fileID: 0}
   effects:
   - type: 1
     amount: 5
+    status: 0
+    onCaster: 0

@@ -10,10 +10,12 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5d2b95cb0a9a3394298b28c240eedfcc, type: 3}
-  m_Name: EmberSlash
+  m_Name: Ember Slash
   m_EditorClassIdentifier: Assembly-CSharp::CardData
   cardName: Ember Slash
-  description: 
+  description: 'Deal 6 damage. Apply 1 Burn.
+
+'
   energyCost: 1
   tier: 1
   element: 1
@@ -23,5 +25,9 @@ MonoBehaviour:
   effects:
   - type: 0
     amount: 6
+    status: 0
+    onCaster: 0
+  - type: 4
+    amount: 1
     status: 1
     onCaster: 0
