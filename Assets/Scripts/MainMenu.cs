@@ -1,6 +1,7 @@
 using TMPro;
 using Unity.Netcode;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 public class MainMenu : MonoBehaviour
@@ -64,7 +65,7 @@ public class MainMenu : MonoBehaviour
 
     private void ApproveConnection(NetworkManager.ConnectionApprovalRequest request, NetworkManager.ConnectionApprovalResponse response)
     {
-        response.Approved = network.ConnectedClientsIds.Count < MaxPlayers;
+        response.Approved = network.ConnectedClientsIds.Count < MaxPlayers && SceneManager.GetActiveScene().name == "MainMenu";
         response.CreatePlayerObject = false;
         if (!response.Approved)
             response.Reason = "The game is full.";
