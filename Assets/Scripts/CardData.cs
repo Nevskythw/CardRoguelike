@@ -75,5 +75,6 @@ public class CardData : ScriptableObject
     public CardType type;
     public CardTarget target;
     public Sprite icon;
+    public Sprite background;
     public CardEffect[] effects;
 }

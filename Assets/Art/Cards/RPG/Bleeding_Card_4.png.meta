@@ -1,0 +1,217 @@
+fileFormatVersion: 2
+guid: 37930f326dcda8a4c803d6cb878017a7
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -5845626483483958250
+    second: Bleeding_Card_4_0
+  - first:
+      213: -7605911658333388060
+    second: Bleeding_Card_4_1
+  - first:
+      213: 7610265582628904176
+    second: Bleeding_Card_4_2
+  - first:
+      213: 735547809957526404
+    second: Bleeding_Card_4_3
+  - first:
+      213: -5990352499567281623
+    second: Bleeding_Card_4_4
+  - first:
+      213: 6116231115072318393
+    second: Bleeding_Card_4_5
+  - first:
+      213: 5506846162128262942
+    second: Bleeding_Card_4_6
+  - first:
+      213: -3881541407165859164
+    second: Bleeding_Card_4_7
+  - first:
+      213: 7246733635989104093
+    second: Bleeding_Card_4_8
+  - first:
+      213: -2592441300545446558
+    second: Bleeding_Card_4_9
+  - first:
+      213: 4451072384320447375
+    second: Bleeding_Card_4_10
+  - first:
+      213: -7701831702168425826
+    second: Bleeding_Card_4_11
+  - first:
+      213: -4180718794409900225
+    second: Bleeding_Card_4_12
+  - first:
+      213: -376841601621965557
+    second: Bleeding_Card_4_13
+  - first:
+      213: 3972687644809440169
+    second: Bleeding_Card_4_14
+  - first:
+      213: -6886633342442029836
+    second: Bleeding_Card_4_15
+  - first:
+      213: -794954156354551862
+    second: Bleeding_Card_4_16
+  - first:
+      213: -7241968239516367653
+    second: Bleeding_Card_4_17
+  - first:
+      213: -5280219461731640752
+    second: Bleeding_Card_4_18
+  - first:
+      213: 3016267995069756659
+    second: Bleeding_Card_4_19
+  - first:
+      213: 3394536397940593087
+    second: Bleeding_Card_4_20
+  - first:
+      213: -7122872540918934280
+    second: Bleeding_Card_4_21
+  - first:
+      213: 6106498566608960417
+    second: Bleeding_Card_4_22
+  - first:
+      213: -5255529882372342709
+    second: Bleeding_Card_4_23
+  - first:
+      213: -2726222788969434085
+    second: Bleeding_Card_4_24
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Bleeding_Card_4
+      rect:
+        serializedVersion: 2
+        x: 208
+        y: 160
+        width: 80
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: efbd27f0a00b76243b3f13b85230637f
+      internalID: -1916380250
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: bd4d5080b9a70ed4bb4b019cfd064849
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Bleeding_Card_4: -1916380250
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
