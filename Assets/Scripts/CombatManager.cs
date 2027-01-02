@@ -18,12 +18,15 @@ public class CombatManager : NetworkBehaviour
     [SerializeField] private Button[] playerButtons;
     [SerializeField] private RectTransform enemyHpFill;
     [SerializeField] private RectTransform[] playerHpFills;
+    [SerializeField] private EndPanel endPanel;
+    private int turn = 1;
 
     private class PlayerState
     {
         public List<int> Draw = new(), Hand = new(), Discard = new();
         public int Energy, Block, Hp = MaxHp;
         public bool Ended;
+        public int DamageDealt, HealingDone, DamageTaken, CardsPlayed;
     }
 
     // Host only
@@ -138,6 +141,7 @@ public class CombatManager : NetworkBehaviour
             return;
 
         player.Energy -= card.energyCost;
+        player.CardsPlayed++;
         player.Hand.RemoveAt(index);
 
         foreach (CardEffect effect in card.effects)
@@ -162,7 +166,9 @@ public class CombatManager : NetworkBehaviour
         switch (effect.type)
         {
             case EffectType.Damage:
-                enemyHp = Mathf.Max(0, enemyHp - effect.amount);
+                int dealt = Mathf.Min(effect.amount, enemyHp);
+                enemyHp = dealt;
+                caster.DamageDealt += dealt;
                 break;
             case EffectType.Block:
                 foreach (var p in receivers)
@@ -170,7 +176,11 @@ public class CombatManager : NetworkBehaviour
                 break;
             case EffectType.Heal:
                 foreach (var p in receivers)
-                    p.Hp = Mathf.Min(MaxHp, p.Hp + effect.amount);
+                {
+                    int healed = Mathf.Min(MaxHp, p.Hp + effect.amount);
+                    p.Hp += healed;
+                    caster.HealingDone += healed;
+                }
                 break;
             case EffectType.Draw:
                 DrawCards(caster, effect.amount);
@@ -195,6 +205,8 @@ public class CombatManager : NetworkBehaviour
 
     private void RemovePlayer(ulong id)
     {
+        if (NetworkManager.ShutdownInProgress)
+            return;
         players.Remove(id);
         TryNextTurn();
         Broadcast();
@@ -209,7 +221,12 @@ public class CombatManager : NetworkBehaviour
         // Enemy turn: attack one random player
         PlayerState victim = living[Random.Range(0, living.Count)];
         int damage = Mathf.Max(0, enemyDamage - victim.Block);
+        victim.DamageTaken += Mathf.Min(damage, victim.Hp);
         victim.Hp = Mathf.Max(0, victim.Hp - damage);
+        if (victim.Hp == 0 && living.Count == 1)
+            gameOver = true;
+        if (!gameOver)
+            turn++;
 
         gameOver = players.Values.All(p => p.Hp <= 0);
 
@@ -272,6 +289,23 @@ public class CombatManager : NetworkBehaviour
     {
         var ids = players.Keys.OrderBy(id => id).ToArray();
         ShowBoardRpc(ids, ids.Select(id => players[id].Hp).ToArray(), ids.Select(id => players[id].Block).ToArray(), enemyHp, enemyMaxHp, enemyDamage, gameOver);
+        if (gameOver)
+            ShowEndRpc(enemyHp == 0, turn, ids,
+                ids.Select(id => players[id].DamageDealt).ToArray(),
+                ids.Select(id => players[id].HealingDone).ToArray(),
+                ids.Select(id => players[id].DamageTaken).ToArray(),
+                ids.Select(id => players[id].CardsPlayed).ToArray());
+    }
+
+    [Rpc(SendTo.ClientsAndHost)]
+    private void ShowEndRpc(bool won, int turns, ulong[] ids, int[] damage, int[] healing, int[] taken, int[] played)
+    {
+        var stats = ids.Select((id, i) =>
+            $"Player {i + 1}{(id == NetworkManager.LocalClientId ? " (You)" : "")}\n\n" +
+            $"Damage: {damage[i]}\nHealing: {healing[i]}\n" +
+            $"Damage Taken: {taken[i]}\nCards Played: {played[i]}").ToArray();
+
+        endPanel.Show(won ? "VICTORY!" : "DEFEAT", $"Floor 1 / 6   ·   Turns: {turns}", stats);
     }
 
     [Rpc(SendTo.ClientsAndHost)]
