@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5d2b95cb0a9a3394298b28c240eedfcc, type: 3}
+  m_Name: Dark Pact
+  m_EditorClassIdentifier: Assembly-CSharp::CardData
+  cardName: Dark Pact
+  description: Gain 1 Vulnerable. Gain 1 Energy.
+  energyCost: 0
+  tier: 1
+  element: 5
+  type: 3
+  target: 0
+  icon: {fileID: 0}
+  background: {fileID: -87996388, guid: cd3f263018a65554c879b5265e0a061d, type: 3}
+  effects:
+  - type: 4
+    amount: 1
+    status: 7
+    onCaster: 1
+  - type: 5
+    amount: 1
+    status: 0
+    onCaster: 0

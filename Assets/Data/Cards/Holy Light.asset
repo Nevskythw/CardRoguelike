@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5d2b95cb0a9a3394298b28c240eedfcc, type: 3}
+  m_Name: Holy Light
+  m_EditorClassIdentifier: Assembly-CSharp::CardData
+  cardName: Holy Light
+  description: Heal 9.
+  energyCost: 1
+  tier: 2
+  element: 0
+  type: 2
+  target: 1
+  icon: {fileID: 0}
+  background: {fileID: -1740222184, guid: a2caa97dd603f2147a0382164bfa14b7, type: 3}
+  effects:
+  - type: 2
+    amount: 9
+    status: 0
+    onCaster: 0

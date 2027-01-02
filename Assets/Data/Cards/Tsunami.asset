@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5d2b95cb0a9a3394298b28c240eedfcc, type: 3}
+  m_Name: Tsunami
+  m_EditorClassIdentifier: Assembly-CSharp::CardData
+  cardName: Tsunami
+  description: Deal 14 damage to all. Apply 2 Wet to all.
+  energyCost: 3
+  tier: 4
+  element: 2
+  type: 0
+  target: 4
+  icon: {fileID: 0}
+  background: {fileID: 2087148719, guid: 03ce3c79eb6016c4fae3b1df2b2e7d20, type: 3}
+  effects:
+  - type: 0
+    amount: 14
+    status: 0
+    onCaster: 0
+  - type: 4
+    amount: 2
+    status: 3
+    onCaster: 0

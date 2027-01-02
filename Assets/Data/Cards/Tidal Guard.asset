@@ -13,16 +13,14 @@ MonoBehaviour:
   m_Name: Tidal Guard
   m_EditorClassIdentifier: Assembly-CSharp::CardData
   cardName: Tidal Guard
-  description: 'Gain 5 Block. Apply 1 Wet to yourself.
-
-'
+  description: Give 5 Block. Gain 1 Wet.
   energyCost: 1
   tier: 1
   element: 2
   type: 1
   target: 1
   icon: {fileID: 0}
-  background: {fileID: -1800045635, guid: e473b1f02c26678468da70f4e1130643, type: 3}
+  background: {fileID: 1955922683, guid: 5f9ea4c071b44db418d3ff93ceeb0b0d, type: 3}
   effects:
   - type: 1
     amount: 5

@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5d2b95cb0a9a3394298b28c240eedfcc, type: 3}
+  m_Name: Fortress
+  m_EditorClassIdentifier: Assembly-CSharp::CardData
+  cardName: Fortress
+  description: All gain 14 Block.
+  energyCost: 3
+  tier: 4
+  element: 0
+  type: 1
+  target: 2
+  icon: {fileID: 0}
+  background: {fileID: 277272626, guid: c0ed2aac2d03a714692aef2186827805, type: 3}
+  effects:
+  - type: 1
+    amount: 14
+    status: 0
+    onCaster: 0

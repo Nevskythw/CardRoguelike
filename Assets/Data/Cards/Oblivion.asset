@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5d2b95cb0a9a3394298b28c240eedfcc, type: 3}
+  m_Name: Oblivion
+  m_EditorClassIdentifier: Assembly-CSharp::CardData
+  cardName: Oblivion
+  description: Deal 26 damage. Gain 2 Vulnerable.
+  energyCost: 3
+  tier: 4
+  element: 5
+  type: 0
+  target: 3
+  icon: {fileID: 0}
+  background: {fileID: -1196477850, guid: 3b6efbfdabb60dc46a19bc5d88b309c5, type: 3}
+  effects:
+  - type: 0
+    amount: 26
+    status: 0
+    onCaster: 0
+  - type: 4
+    amount: 2
+    status: 7
+    onCaster: 1

@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5d2b95cb0a9a3394298b28c240eedfcc, type: 3}
+  m_Name: Shout
+  m_EditorClassIdentifier: Assembly-CSharp::CardData
+  cardName: Shout
+  description: Apply 1 Vulnerable to all.
+  energyCost: 1
+  tier: 1
+  element: 0
+  type: 3
+  target: 4
+  icon: {fileID: 0}
+  background: {fileID: -630103448, guid: 58c6ee44cc6ecc4439045b3ae969d1cb, type: 3}
+  effects:
+  - type: 4
+    amount: 1
+    status: 7
+    onCaster: 0

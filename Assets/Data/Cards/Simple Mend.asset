@@ -13,14 +13,14 @@ MonoBehaviour:
   m_Name: Simple Mend
   m_EditorClassIdentifier: Assembly-CSharp::CardData
   cardName: Simple Mend
-  description: Heal 6 HP
+  description: Heal 6.
   energyCost: 1
   tier: 1
   element: 0
   type: 2
   target: 1
   icon: {fileID: 0}
-  background: {fileID: 454681969, guid: 7b505f0c966c17a4ca286efad106c354, type: 3}
+  background: {fileID: -2000361345, guid: f75ade153bc8fe94f82c1075a5e35ebc, type: 3}
   effects:
   - type: 2
     amount: 6

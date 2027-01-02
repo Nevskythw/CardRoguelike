@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5d2b95cb0a9a3394298b28c240eedfcc, type: 3}
+  m_Name: Vine Whip
+  m_EditorClassIdentifier: Assembly-CSharp::CardData
+  cardName: Vine Whip
+  description: Deal 5 damage. Apply 1 Rooted.
+  energyCost: 1
+  tier: 1
+  element: 3
+  type: 0
+  target: 3
+  icon: {fileID: 0}
+  background: {fileID: 759462060, guid: 5ea34beb75fcc1c449c62bcba6f07254, type: 3}
+  effects:
+  - type: 0
+    amount: 5
+    status: 0
+    onCaster: 0
+  - type: 4
+    amount: 1
+    status: 4
+    onCaster: 0

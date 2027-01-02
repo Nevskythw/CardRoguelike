@@ -13,14 +13,14 @@ MonoBehaviour:
   m_Name: Defend
   m_EditorClassIdentifier: Assembly-CSharp::CardData
   cardName: Defend
-  description: Gain 5 block.
+  description: Give 5 Block.
   energyCost: 1
   tier: 1
   element: 0
   type: 1
   target: 1
   icon: {fileID: 0}
-  background: {fileID: -907014063, guid: 30b6065409c57b443a6fa8e3b9416fb4, type: 3}
+  background: {fileID: 928625607, guid: 469cd97101cad0f43bb991ce06c845e6, type: 3}
   effects:
   - type: 1
     amount: 5

@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5d2b95cb0a9a3394298b28c240eedfcc, type: 3}
+  m_Name: Lucky Charm
+  m_EditorClassIdentifier: Assembly-CSharp::CardData
+  cardName: Lucky Charm
+  description: Draw 1.
+  energyCost: 0
+  tier: 1
+  element: 0
+  type: 4
+  target: 0
+  icon: {fileID: 0}
+  background: {fileID: -1918235289, guid: 664b0d1c4a2e04d4c93513ba9a5180ec, type: 3}
+  effects:
+  - type: 3
+    amount: 1
+    status: 0
+    onCaster: 0
