@@ -167,7 +167,7 @@ public class CombatManager : NetworkBehaviour
         {
             case EffectType.Damage:
                 int dealt = Mathf.Min(effect.amount, enemyHp);
-                enemyHp = dealt;
+                enemyHp -= dealt;
                 caster.DamageDealt += dealt;
                 break;
             case EffectType.Block:
@@ -177,7 +177,7 @@ public class CombatManager : NetworkBehaviour
             case EffectType.Heal:
                 foreach (var p in receivers)
                 {
-                    int healed = Mathf.Min(MaxHp, p.Hp + effect.amount);
+                    int healed = Mathf.Min(effect.amount, MaxHp - p.Hp);
                     p.Hp += healed;
                     caster.HealingDone += healed;
                 }
