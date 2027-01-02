@@ -78,6 +78,9 @@ public class MainMenu : MonoBehaviour
             options.SetProfile("p" + Guid.NewGuid().ToString("N").Substring(0, 8));
             await UnityServices.InitializeAsync(options);
         }
+
+        if (!AuthenticationService.Instance.IsSignedIn)
+            await AuthenticationService.Instance.SignInAnonymouslyAsync();
     }
 
     public static async Task LeaveSession()
@@ -105,7 +108,7 @@ public class MainMenu : MonoBehaviour
             network.Shutdown();
     }
 
-    private async Task Update()
+    private async void Update()
     {
         bool online = network.IsListening;
         menuPanel.SetActive(!online);
