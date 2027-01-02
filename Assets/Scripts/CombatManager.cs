@@ -23,6 +23,11 @@ public class CombatManager : NetworkBehaviour
     private const int LastFloor = 6;
     private int floor = 1, shownFloor = 1;
     private bool rewarding;
+    [SerializeField] private MapPanel mapPanel;
+    private readonly int[] map = new int[LastFloor * 3];
+    private readonly Dictionary<ulong, int> votes = new();
+    private int lane = 1;
+    private bool choosing;
 
     private class PlayerState : Fighter
     {
@@ -76,6 +81,7 @@ public class CombatManager : NetworkBehaviour
     {
         if (IsServer)
         {
+            GenerateMap();
             SpawnEnemies();
             NetworkManager.OnClientDisconnectCallback += RemovePlayer;
         }
@@ -95,19 +101,18 @@ public class CombatManager : NetworkBehaviour
         float[] damageScale = { .7f, .85f, 1f, 1.15f };
         float floorHp = 1 + .15f * (floor - 1);
         float floorDamage = 1 + .1f * (floor - 1);
-        int count = Random.Range(2, 4); // 2 or 3
+
+        var node = (NodeType)map[(floor - 1) * 3 + lane];
+        bool boss = node == NodeType.Boss, elite = node == NodeType.Elite;
+        int count = boss ? 1 : elite ? Random.Range(1, 3) : Random.Range(2, 4);
 
         for (int i = 0; i < count; i++)
         {
-            int type = Random.Range(0, enemyTypes.Length);
-            int hp = Mathf.RoundToInt(enemyTypes[type].maxHp * hpScale[index] * floorHp);
-            enemies.Add(new Enemy
-            {
-                Type = type,
-                Hp = hp,
-                MaxHp = hp,
-                Damage = Mathf.RoundToInt(enemyTypes[type].damage * damageScale[index] * floorDamage)
-            });
+            // The last enemy type is the boss
+            int type = boss ? enemyTypes.Length - 1 : Random.Range(0, enemyTypes.Length - 1);
+            int hp = Mathf.RoundToInt(enemyTypes[type].maxHp * hpScale[index] * floorHp * (elite ? 1.6f : 1));
+            int damage = Mathf.RoundToInt(enemyTypes[type].damage * damageScale[index] * floorDamage * (elite ? 1.3f : 1));
+            enemies.Add(new Enemy { Type = type, Hp = hp, MaxHp = hp, Damage = damage });
         }
     }
 
@@ -254,6 +259,7 @@ public class CombatManager : NetworkBehaviour
         Broadcast();
         TryNextTurn();
         TryStartNextFight();
+        TryResolveVote();
     }
 
     private void TryNextTurn()
@@ -278,26 +284,32 @@ public class CombatManager : NetworkBehaviour
 
     private void EnemyAct(Enemy enemy)
     {
-        if (enemy.Hp <= 0) return;
+        if (enemy.Hp <= 0)
+            return;
         enemy.TickDamage();
-        if (enemy.Hp <= 0) return;
+        if (enemy.Hp <= 0)
+            return;
 
         var targets = players.Values.Where(p => p.Hp > 0).ToList();
-        if (targets.Count == 0) return;
-
-        PlayerState victim = targets[Random.Range(0, targets.Count)];
-        victim.DamageTaken += victim.Hit(enemy.Damage, Element.Neutral, enemy);
+        if (targets.Count == 0)
+            return;
 
         EnemyData data = enemyTypes[enemy.Type];
-        if (data.statusOnHit != StatusType.None)
-            victim.AddStatus(data.statusOnHit, data.statusAmount);
+        if (!data.hitsAll)
+            targets = new List<PlayerState> { targets[Random.Range(0, targets.Count)] };
+
+        foreach (PlayerState victim in targets)
+        {
+            victim.DamageTaken += victim.Hit(enemy.Damage, Element.Neutral, enemy);
+            if (data.statusOnHit != StatusType.None)
+                victim.AddStatus(data.statusOnHit, data.statusAmount);
+        }
 
         enemy.Bleed();
         enemy.Fade();
     }
 
-    private void CheckGameOver() =>
-        gameOver = enemies.All(e => e.Hp <= 0) || players.Values.All(p => p.Hp <= 0);
+    private void CheckGameOver() => gameOver = enemies.All(e => e.Hp <= 0) || players.Values.All(p => p.Hp <= 0);
 
     private void StartTurn(PlayerState player)
     {
@@ -513,10 +525,78 @@ public class CombatManager : NetworkBehaviour
     {
         if (!rewarding || players.Values.Any(p => p.Hp > 0 && !p.Picked))
             return;
-
         rewarding = false;
-        gameOver = false;
+        OpenMap();
+    }
+
+    private void GenerateMap()
+    {
+        NodeType[][] options =
+        {
+        new[] { NodeType.Fight },
+        new[] { NodeType.Fight, NodeType.Fight, NodeType.Elite },
+        new[] { NodeType.Fight, NodeType.Elite },
+        new[] { NodeType.Fight, NodeType.Rest },
+        new[] { NodeType.Fight, NodeType.Elite, NodeType.Rest },
+        new[] { NodeType.Boss }
+        };
+
+        for (int i = 0; i < map.Length; i++)
+            map[i] = (int)options[i / 3][Random.Range(0, options[i / 3].Length)];
+    }
+
+    private void OpenMap()
+    {
+        choosing = true;
+        votes.Clear();
+        MapRpc(map, floor + 1, lane);
+    }
+
+    [Rpc(SendTo.ClientsAndHost)]
+    private void MapRpc(int[] nodes, int nextFloor, int currentLane)
+    {
+        rewardPanel.gameObject.SetActive(false);
+        mapPanel.Show(nodes, nextFloor, currentLane, choice => VoteRpc(choice));
+    }
+
+    [Rpc(SendTo.Server)]
+    private void VoteRpc(int choice, RpcParams rpc = default)
+    {
+        ulong id = rpc.Receive.SenderClientId;
+        if (!choosing || !players.TryGetValue(id, out var player) || player.Hp <= 0)
+            return;
+        if (choice < 0 || choice > 2)
+            return;
+        if (floor + 1 == LastFloor ? choice != 1 : Mathf.Abs(choice - lane) > 1)
+            return;
+
+        votes[id] = choice;
+        TryResolveVote();
+    }
+
+    private void TryResolveVote()
+    {
+        var living = players.Where(p => p.Value.Hp > 0).Select(p => p.Key).ToList();
+        if (!choosing || living.Count == 0 || living.Any(id => !votes.ContainsKey(id)))
+            return;
+
+        lane = living.GroupBy(id => votes[id]).OrderByDescending(g => g.Count()).ThenBy(g => Random.value).First().Key;
         floor++;
+        choosing = false;
+
+        if ((NodeType)map[(floor - 1) * 3 + lane] == NodeType.Rest)
+        {
+            foreach (var p in players.Values.Where(p => p.Hp > 0))
+                p.Hp = Mathf.Min(p.MaxHp, p.Hp + 15);
+            Broadcast();
+            OpenMap();
+        }
+        else StartFight();
+    }
+
+    private void StartFight()
+    {
+        gameOver = false;
         SpawnEnemies();
 
         foreach (var player in players.Values)
@@ -537,5 +617,6 @@ public class CombatManager : NetworkBehaviour
         shownFloor = newFloor;
         floorText.text = $"FLOOR {newFloor}";
         rewardPanel.gameObject.SetActive(false);
+        mapPanel.gameObject.SetActive(false);
     }
 }

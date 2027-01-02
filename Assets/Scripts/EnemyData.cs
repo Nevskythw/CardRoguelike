@@ -8,4 +8,5 @@ public class EnemyData : ScriptableObject
     public int damage = 4;
     public StatusType statusOnHit;
     public int statusAmount = 1;
+    public bool hitsAll;
 }
