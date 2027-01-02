@@ -25,6 +25,9 @@ public class EndPanel : MonoBehaviour
 
     private IEnumerator ReturnToMenu()
     {
+        var leaving = MainMenu.LeaveSession();
+        yield return new WaitUntil(() => leaving.IsCompleted);
+
         NetworkManager network = NetworkManager.Singleton;
         if (network)
         {
