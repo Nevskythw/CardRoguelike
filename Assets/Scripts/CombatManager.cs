@@ -20,7 +20,7 @@ public class CombatManager : NetworkBehaviour
     private class PlayerState
     {
         public List<int> Draw = new(), Hand = new(), Discard = new();
-        public int Energy, Block, Hp, MaxHp;
+        public int Energy, Block, Hp = MaxHp;
         public bool Ended;
     }
 

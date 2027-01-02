@@ -1868,7 +1868,11 @@ MonoBehaviour:
   floorText: {fileID: 421808403}
   endTurnButton: {fileID: 840332204}
   enemyButton: {fileID: 971141428}
-  playerButtons: []
+  playerButtons:
+  - {fileID: 415713077}
+  - {fileID: 1056631673}
+  - {fileID: 1722557121}
+  - {fileID: 1686961466}
 --- !u!1 &971141427
 GameObject:
   m_ObjectHideFlags: 0
