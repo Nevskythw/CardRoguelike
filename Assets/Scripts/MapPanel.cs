@@ -28,7 +28,7 @@ public class MapPanel : MonoBehaviour
         nodes.Clear();
 
         int floors = map.Length / 3;
-        for (int f = 0; f <= floors; f++)
+        for (int f = 1; f <= floors; f++)
             for (int l = 0; l < 3; l++)
             {
                 if ((f == 1 || f == floors) && l != 1)
@@ -39,7 +39,7 @@ public class MapPanel : MonoBehaviour
                 nodes.Add(node);
                 ((RectTransform)node.transform).anchoredPosition = new Vector2((f - 3.5f) * 260, (l - 1) * 170);
 
-                string label = ((NodeType)map[(f - 1) * 3 + 1]).ToString();
+                string label = ((NodeType)map[(f - 1) * 3 + l]).ToString();
                 if (f == floor - 1 && l == lane)
                     label += "\nYou are here";
                 node.GetComponentInChildren<TMP_Text>().text = label;

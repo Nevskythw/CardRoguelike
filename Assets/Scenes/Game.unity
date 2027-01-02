@@ -3797,6 +3797,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 3bd8851caf225304e90364a3357aecee, type: 2}
   endPanel: {fileID: 372043087}
   rewardPanel: {fileID: 2046654678}
+  mapPanel: {fileID: 1595450808}
 --- !u!1 &971940214
 GameObject:
   m_ObjectHideFlags: 0
