@@ -3195,10 +3195,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 82adf3762524f1e43bcf16844878f74b, type: 2}
   - {fileID: 11400000, guid: 236a89373d58edb4480a15ca4f27a38a, type: 2}
   - {fileID: 11400000, guid: 236a89373d58edb4480a15ca4f27a38a, type: 2}
-  - {fileID: 11400000, guid: 6b36632aac50b454db39bc408904cdb4, type: 2}
   - {fileID: 11400000, guid: 6630ace54ee6fee44a8c02de7bcba589, type: 2}
   - {fileID: 11400000, guid: 049409cfa6e4f6f4ab742ea874a964d0, type: 2}
-  - {fileID: 11400000, guid: 6d7c29703e0e02e4abd71460db2892f3, type: 2}
   cardPrefab: {fileID: 848262576687853734, guid: 5b1da6729f06c13418abace39542674e, type: 3}
   hand: {fileID: 623251516}
   energyText: {fileID: 1944533176}
