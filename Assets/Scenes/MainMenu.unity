@@ -255,6 +255,7 @@ GameObject:
   - component: {fileID: 129251845}
   - component: {fileID: 129251849}
   - component: {fileID: 129251850}
+  - component: {fileID: 129251851}
   m_Layer: 5
   m_Name: Canvas
   m_TagString: Untagged
@@ -388,6 +389,24 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ButtonSounds
   hover: {fileID: 8300000, guid: 8d88e1e3673fedf45b48a2b14482a215, type: 3}
   click: {fileID: 8300000, guid: bf3398d40817b094d81d99c692fc1c19, type: 3}
+--- !u!114 &129251851
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 129251844}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 68781b9472ce0fe4c817ff6bd5518b3f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SettingsMenu
+  panel: {fileID: 808512281}
+  openButton: {fileID: 1297215530}
+  backButton: {fileID: 1965323743}
+  volumeSlider: {fileID: 1159847972}
+  fullscreenToggle: {fileID: 67892253}
+  resolutionDropdown: {fileID: 186393004}
 --- !u!1 &130729547
 GameObject:
   m_ObjectHideFlags: 0
