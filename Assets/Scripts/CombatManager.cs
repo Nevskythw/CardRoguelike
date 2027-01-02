@@ -16,6 +16,8 @@ public class CombatManager : NetworkBehaviour
     [SerializeField] private TMP_Text energyText, floorText;
     [SerializeField] private Button endTurnButton, enemyButton;
     [SerializeField] private Button[] playerButtons;
+    [SerializeField] private RectTransform enemyHpFill;
+    [SerializeField] private RectTransform[] playerHpFills;
 
     private class PlayerState
     {
@@ -285,8 +287,10 @@ public class CombatManager : NetworkBehaviour
 
             string you = ids[i] == NetworkManager.LocalClientId ? " (You)" : "";
             playerButtons[i].GetComponentInChildren<TMP_Text>().text = $"Player {i + 1}{you}\nHP {hp[i]}/{MaxHp}   Block {block[i]}";
+            playerHpFills[i].anchorMax = new Vector2((float)hp[i] / MaxHp, 1);
         }
 
+        enemyHpFill.anchorMax = new Vector2((float)bossHp / bossMaxHp, 1);
         enemyButton.GetComponentInChildren<TMP_Text>().text = $"Slime\nHP {bossHp}/{bossMaxHp}\nAttack {bossDamage}";
 
         if (over)

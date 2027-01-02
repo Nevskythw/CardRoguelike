@@ -311,8 +311,8 @@ MonoBehaviour:
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 0
-  m_HorizontalAlignment: 1
-  m_VerticalAlignment: 256
+  m_HorizontalAlignment: 2
+  m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
   m_characterHorizontalScale: 1
@@ -360,6 +360,7 @@ GameObject:
   - component: {fileID: 4573544054473989992}
   - component: {fileID: 3504327938975270617}
   - component: {fileID: 848262576687853734}
+  - component: {fileID: 5922486429687848570}
   m_Layer: 5
   m_Name: CardView
   m_TagString: Untagged
@@ -454,6 +455,18 @@ MonoBehaviour:
   nameText: {fileID: 2060040443047203739}
   descriptionText: {fileID: 2256512378508090082}
   infoText: {fileID: 3299804328753904705}
+--- !u!114 &5922486429687848570
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3640511698598864426}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ea2a253013df33249a0d7339319d8bdc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CardHover
 --- !u!1 &4058892817048100311
 GameObject:
   m_ObjectHideFlags: 0
@@ -788,7 +801,7 @@ MonoBehaviour:
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
-  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_RaycastPadding: {x: 0, y: -30, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
