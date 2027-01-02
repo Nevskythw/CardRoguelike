@@ -308,7 +308,7 @@ public class CombatManager : NetworkBehaviour
             int index = i;
             CardData card = database.GetCard(cards[i]);
             CardView view = Instantiate(cardPrefab, hand);
-            ((RectTransform)view.transform).anchoredPosition = new Vector2((i - (cards.Length - 1) / 2f) * 200, 0);
+            ((RectTransform)view.transform).anchoredPosition = new Vector2((i - (cards.Length - 1) / 2f) * 175, 0);
             view.Show(card);
 
             var button = view.GetComponent<Button>();
