@@ -19,12 +19,18 @@ public class CombatManager : NetworkBehaviour
     [SerializeField] private RectTransform[] playerHpFills, enemyHpFills;
     [SerializeField] private EnemyData[] enemyTypes;
     [SerializeField] private EndPanel endPanel;
+    [SerializeField] private RewardPanel rewardPanel;
+    private const int LastFloor = 6;
+    private int floor = 1, shownFloor = 1;
+    private bool rewarding;
 
     private class PlayerState : Fighter
     {
         public List<int> Draw = new(), Hand = new(), Discard = new();
         public int Energy, DamageDealt, HealingDone, DamageTaken, CardsPlayed;
         public bool Ended;
+        public List<int> Deck, Offer;
+        public bool Picked;
     }
 
     private class Enemy : Fighter
@@ -83,21 +89,24 @@ public class CombatManager : NetworkBehaviour
 
     private void SpawnEnemies()
     {
+        enemies.Clear();
         int index = Mathf.Clamp(NetworkManager.ConnectedClientsIds.Count, 1, 4) - 1;
         float[] hpScale = { .7f, .85f, 1f, 1.2f };
         float[] damageScale = { .7f, .85f, 1f, 1.15f };
+        float floorHp = 1 + .15f * (floor - 1);
+        float floorDamage = 1 + .1f * (floor - 1);
         int count = Random.Range(2, 4); // 2 or 3
 
         for (int i = 0; i < count; i++)
         {
             int type = Random.Range(0, enemyTypes.Length);
-            int hp = Mathf.RoundToInt(enemyTypes[type].maxHp * hpScale[index]);
+            int hp = Mathf.RoundToInt(enemyTypes[type].maxHp * hpScale[index] * floorHp);
             enemies.Add(new Enemy
             {
                 Type = type,
                 Hp = hp,
                 MaxHp = hp,
-                Damage = Mathf.RoundToInt(enemyTypes[type].damage * damageScale[index])
+                Damage = Mathf.RoundToInt(enemyTypes[type].damage * damageScale[index] * floorDamage)
             });
         }
     }
@@ -137,9 +146,9 @@ public class CombatManager : NetworkBehaviour
         {
             Hp = PlayerMaxHp,
             MaxHp = PlayerMaxHp,
-            Draw = starterDeck.Select(database.GetId).ToList()
+            Deck = starterDeck.Select(database.GetId).ToList()
         };
-        Shuffle(player.Draw);
+        ResetPiles(player);
         players[id] = player;
         StartTurn(player);
         Send(id);
@@ -176,6 +185,7 @@ public class CombatManager : NetworkBehaviour
         CheckGameOver();
         Send(id);
         Broadcast();
+        TryOfferRewards();
     }
 
     private void Apply(CardEffect effect, CardData card, PlayerState caster, ulong targetId)
@@ -243,6 +253,7 @@ public class CombatManager : NetworkBehaviour
         players.Remove(id);
         Broadcast();
         TryNextTurn();
+        TryStartNextFight();
     }
 
     private void TryNextTurn()
@@ -262,6 +273,7 @@ public class CombatManager : NetworkBehaviour
         CheckGameOver();
         foreach (ulong id in players.Keys) Send(id);
         Broadcast();
+        TryOfferRewards();
     }
 
     private void EnemyAct(Enemy enemy)
@@ -352,7 +364,7 @@ public class CombatManager : NetworkBehaviour
             enemies.Select(e => e.Damage).ToArray(),
             enemies.SelectMany(e => e.Status).ToArray());
 
-        if (gameOver)
+        if (gameOver && (floor >= LastFloor || players.Values.All(p => p.Hp <= 0)))
             ShowEndRpc(enemies.All(e => e.Hp <= 0), turn, ids,
                 ids.Select(id => players[id].DamageDealt).ToArray(),
                 ids.Select(id => players[id].HealingDone).ToArray(),
@@ -410,7 +422,7 @@ public class CombatManager : NetworkBehaviour
             $"Damage taken: {taken[i]}\nCards played: {played[i]}").ToArray();
 
         floorText.text = won ? "VICTORY!" : "DEFEAT";
-        endPanel.Show(floorText.text, $"Floor 1 / 6   ·   Turns: {turns}", stats);
+        endPanel.Show(floorText.text, $"Floor {shownFloor} / {LastFloor}   ·   Turns: {turns}", stats);
     }
 
     [Rpc(SendTo.SpecifiedInParams)]
@@ -435,5 +447,95 @@ public class CombatManager : NetworkBehaviour
             button.interactable = !locked && card.energyCost <= energy;
             button.onClick.AddListener(() => ClickCard(index, card, view.transform));
         }
+    }
+
+    private void ResetPiles(PlayerState player)
+    {
+        player.Hand.Clear();
+        player.Discard.Clear();
+        player.Draw = new List<int>(player.Deck);
+        Shuffle(player.Draw);
+        System.Array.Clear(player.Status, 0, player.Status.Length);
+    }
+
+    private void TryOfferRewards()
+    {
+        if (rewarding || !gameOver || floor >= LastFloor)
+            return;
+        if (enemies.Any(e => e.Hp > 0) || players.Values.All(p => p.Hp <= 0))
+            return;
+        rewarding = true;
+
+        foreach (var pair in players)
+        {
+            PlayerState player = pair.Value;
+            player.Picked = player.Hp <= 0;
+            if (player.Picked)
+                continue;
+
+            player.Offer = RollRewards();
+            OfferRpc(player.Offer.ToArray(), RpcTarget.Single(pair.Key, RpcTargetUse.Temp));
+        }
+    }
+
+    private List<int> RollRewards()
+    {
+        var offer = new List<int>();
+        while (offer.Count < 3)
+        {
+            int roll = Random.Range(0, 100);
+            int tier = roll < 60 ? 1 : roll < 87 ? 2 : roll < 97 ? 3 : 4;
+            var pool = Enumerable.Range(0, database.Count).Where(i => database.GetCard(i).tier == tier && !offer.Contains(i)).ToList();
+            if (pool.Count > 0)
+                offer.Add(pool[Random.Range(0, pool.Count)]);
+        }
+        return offer;
+    }
+
+    [Rpc(SendTo.SpecifiedInParams)]
+    private void OfferRpc(int[] cards, RpcParams rpc = default) => rewardPanel.Show(cards.Select(database.GetCard).ToArray(), i => PickRewardRpc(i));
+
+    [Rpc(SendTo.Server)]
+    private void PickRewardRpc(int index, RpcParams rpc = default)
+    {
+        if (!rewarding || !players.TryGetValue(rpc.Receive.SenderClientId, out var player))
+            return;
+        if (player.Picked)
+            return;
+
+        if (index >= 0 && index < player.Offer.Count)
+            player.Deck.Add(player.Offer[index]);
+        player.Picked = true;
+        TryStartNextFight();
+    }
+
+    private void TryStartNextFight()
+    {
+        if (!rewarding || players.Values.Any(p => p.Hp > 0 && !p.Picked))
+            return;
+
+        rewarding = false;
+        gameOver = false;
+        floor++;
+        SpawnEnemies();
+
+        foreach (var player in players.Values)
+        {
+            ResetPiles(player);
+            StartTurn(player);
+        }
+
+        NextFloorRpc(floor);
+        foreach (ulong id in players.Keys)
+            Send(id);
+        Broadcast();
+    }
+
+    [Rpc(SendTo.ClientsAndHost)]
+    private void NextFloorRpc(int newFloor)
+    {
+        shownFloor = newFloor;
+        floorText.text = $"FLOOR {newFloor}";
+        rewardPanel.gameObject.SetActive(false);
     }
 }

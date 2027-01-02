@@ -8,4 +8,5 @@ public class CardDatabase : ScriptableObject
 
     public CardData GetCard(int id) => cards[id];
     public int GetId(CardData card) => Array.IndexOf(cards, card);
+    public int Count => cards.Length;
 }
