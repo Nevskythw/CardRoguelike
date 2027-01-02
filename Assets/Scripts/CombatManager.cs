@@ -14,10 +14,10 @@ public class CombatManager : NetworkBehaviour
     [SerializeField] private CardView cardPrefab;
     [SerializeField] private Transform hand;
     [SerializeField] private TMP_Text energyText, floorText;
-    [SerializeField] private Button endTurnButton, enemyButton;
-    [SerializeField] private Button[] playerButtons;
-    [SerializeField] private RectTransform enemyHpFill;
-    [SerializeField] private RectTransform[] playerHpFills;
+    [SerializeField] private Button endTurnButton;
+    [SerializeField] private Button[] playerButtons, enemyButtons;
+    [SerializeField] private RectTransform[] playerHpFills, enemyHpFills;
+    [SerializeField] private EnemyData[] enemyTypes;
     [SerializeField] private EndPanel endPanel;
 
     private class PlayerState : Fighter
@@ -27,10 +27,15 @@ public class CombatManager : NetworkBehaviour
         public bool Ended;
     }
 
+    private class Enemy : Fighter
+    {
+        public int Type, Damage;
+    }
+
     // Host only
     private readonly Dictionary<ulong, PlayerState> players = new();
-    private readonly Fighter enemy = new();
-    private int enemyDamage, turn = 1;
+    private readonly List<Enemy> enemies = new();
+    private int turn = 1;
     private bool gameOver;
 
     // This player's screen
@@ -42,7 +47,13 @@ public class CombatManager : NetworkBehaviour
     private void Start()
     {
         endTurnButton.onClick.AddListener(() => EndTurnRpc());
-        enemyButton.onClick.AddListener(() => ClickTarget(CardTarget.Enemy, 0));
+
+        for (int i = 0; i < enemyButtons.Length; i++)
+        {
+            int slot = i;
+            enemyButtons[i].onClick.AddListener(() =>
+                ClickTarget(CardTarget.Enemy, (ulong)slot));
+        }
 
         for (int i = 0; i < playerButtons.Length; i++)
         {
@@ -59,11 +70,7 @@ public class CombatManager : NetworkBehaviour
     {
         if (IsServer)
         {
-            int index = Mathf.Clamp(NetworkManager.ConnectedClientsIds.Count, 1, 4) - 1;
-            float[] hpScale = { .7f, .85f, 1f, 1.2f };
-            float[] damageScale = { .7f, .85f, 1f, 1.15f };
-            enemy.Hp = enemy.MaxHp = Mathf.RoundToInt(60 * hpScale[index]);
-            enemyDamage = Mathf.RoundToInt(8 * damageScale[index]);
+            SpawnEnemies();
             NetworkManager.OnClientDisconnectCallback += RemovePlayer;
         }
         JoinRpc();
@@ -72,6 +79,27 @@ public class CombatManager : NetworkBehaviour
     public override void OnNetworkDespawn()
     {
         if (IsServer) NetworkManager.OnClientDisconnectCallback -= RemovePlayer;
+    }
+
+    private void SpawnEnemies()
+    {
+        int index = Mathf.Clamp(NetworkManager.ConnectedClientsIds.Count, 1, 4) - 1;
+        float[] hpScale = { .7f, .85f, 1f, 1.2f };
+        float[] damageScale = { .7f, .85f, 1f, 1.15f };
+        int count = Random.Range(2, 4); // 2 or 3
+
+        for (int i = 0; i < count; i++)
+        {
+            int type = Random.Range(0, enemyTypes.Length);
+            int hp = Mathf.RoundToInt(enemyTypes[type].maxHp * hpScale[index]);
+            enemies.Add(new Enemy
+            {
+                Type = type,
+                Hp = hp,
+                MaxHp = hp,
+                Damage = Mathf.RoundToInt(enemyTypes[type].damage * damageScale[index])
+            });
+        }
     }
 
     // ---------- Input ----------
@@ -85,11 +113,7 @@ public class CombatManager : NetworkBehaviour
         }
 
         if (selectedView) selectedView.localScale = Vector3.one;
-        if (selected == index)
-        {
-            selected = -1;
-            return;
-        }
+        if (selected == index) { selected = -1; return; }
 
         selected = index;
         selectedCard = card;
@@ -126,20 +150,18 @@ public class CombatManager : NetworkBehaviour
     private void PlayCardRpc(int index, ulong targetId, RpcParams rpc = default)
     {
         ulong id = rpc.Receive.SenderClientId;
-        if (gameOver || !players.TryGetValue(id, out var player))
-            return;
-        if (player.Ended || player.Hp <= 0)
-            return;
-        if (index < 0 || index >= player.Hand.Count)
-            return;
+        if (gameOver || !players.TryGetValue(id, out var player)) return;
+        if (player.Ended || player.Hp <= 0) return;
+        if (index < 0 || index >= player.Hand.Count) return;
 
         int cardId = player.Hand[index];
         CardData card = database.GetCard(cardId);
-        if (card.energyCost > player.Energy)
-            return;
+        if (card.energyCost > player.Energy) return;
 
-        if (card.target == CardTarget.AnyPlayer && (!players.TryGetValue(targetId, out var ally) || ally.Hp <= 0))
-            return;
+        if (card.target == CardTarget.AnyPlayer &&
+            (!players.TryGetValue(targetId, out var ally) || ally.Hp <= 0)) return;
+        if (card.target == CardTarget.Enemy &&
+            (targetId >= (ulong)enemies.Count || enemies[(int)targetId].Hp <= 0)) return;
 
         player.Energy -= card.energyCost;
         player.CardsPlayed++;
@@ -149,8 +171,7 @@ public class CombatManager : NetworkBehaviour
             Apply(effect, card, player, targetId);
 
         player.Discard.Add(cardId);
-        if (card.type == CardType.Attack)
-            player.DamageTaken += player.Bleed();
+        if (card.type == CardType.Attack) player.DamageTaken += player.Bleed();
 
         CheckGameOver();
         Send(id);
@@ -165,12 +186,16 @@ public class CombatManager : NetworkBehaviour
         if (!effect.onCaster && card.target == CardTarget.AllPlayers)
             friends = players.Values.Where(p => p.Hp > 0);
 
-        bool hitsEnemy = !effect.onCaster && (card.target == CardTarget.Enemy || card.target == CardTarget.AllEnemies);
+        var foes = new List<Enemy>();
+        if (card.target == CardTarget.Enemy) foes.Add(enemies[(int)targetId]);
+        if (card.target == CardTarget.AllEnemies) foes.AddRange(enemies);
+        foes.RemoveAll(e => e.Hp <= 0);
 
         switch (effect.type)
         {
             case EffectType.Damage:
-                caster.DamageDealt += enemy.Hit(effect.amount, card.element, caster);
+                foreach (var e in foes)
+                    caster.DamageDealt += e.Hit(effect.amount, card.element, caster);
                 break;
             case EffectType.Block:
                 foreach (var f in friends)
@@ -185,11 +210,12 @@ public class CombatManager : NetworkBehaviour
                 }
                 break;
             case EffectType.ApplyStatus:
+                bool hitsEnemy = !effect.onCaster &&
+                    (card.target == CardTarget.Enemy || card.target == CardTarget.AllEnemies);
                 if (hitsEnemy)
-                    enemy.AddStatus(effect.status, effect.amount);
+                    foreach (var e in foes) e.AddStatus(effect.status, effect.amount);
                 else
-                    foreach (var f in friends)
-                        f.AddStatus(effect.status, effect.amount);
+                    foreach (var f in friends) f.AddStatus(effect.status, effect.amount);
                 break;
             case EffectType.Draw:
                 DrawCards(caster, effect.amount);
@@ -204,8 +230,7 @@ public class CombatManager : NetworkBehaviour
     private void EndTurnRpc(RpcParams rpc = default)
     {
         ulong id = rpc.Receive.SenderClientId;
-        if (gameOver || !players.TryGetValue(id, out var player) || player.Ended)
-            return;
+        if (gameOver || !players.TryGetValue(id, out var player) || player.Ended) return;
         player.Ended = true;
         Send(id);
         Broadcast();
@@ -214,8 +239,7 @@ public class CombatManager : NetworkBehaviour
 
     private void RemovePlayer(ulong id)
     {
-        if (NetworkManager.ShutdownInProgress)
-            return;
+        if (NetworkManager.ShutdownInProgress) return;
         players.Remove(id);
         Broadcast();
         TryNextTurn();
@@ -224,36 +248,44 @@ public class CombatManager : NetworkBehaviour
     private void TryNextTurn()
     {
         var living = players.Values.Where(p => p.Hp > 0).ToList();
-        if (gameOver || living.Count == 0 || !living.All(p => p.Ended))
-            return;
+        if (gameOver || living.Count == 0 || !living.All(p => p.Ended)) return;
 
-        foreach (var p in living)
-            p.Fade();
+        foreach (var p in living) p.Fade();
+        foreach (var e in enemies) EnemyAct(e);
 
-        // Enemy turn
-        enemy.TickDamage();
-        if (enemy.Hp > 0)
-        {
-            PlayerState victim = living[Random.Range(0, living.Count)];
-            victim.DamageTaken += victim.Hit(enemyDamage, Element.Neutral, enemy);
-            enemy.Bleed();
-            enemy.Fade();
-        }
-
-        if (enemy.Hp > 0)
+        if (enemies.Any(e => e.Hp > 0))
         {
             turn++;
-            foreach (var p in players.Values)
-                StartTurn(p);
+            foreach (var p in players.Values) StartTurn(p);
         }
 
         CheckGameOver();
-        foreach (ulong id in players.Keys)
-            Send(id);
+        foreach (ulong id in players.Keys) Send(id);
         Broadcast();
     }
 
-    private void CheckGameOver() => gameOver = enemy.Hp <= 0 || players.Values.All(p => p.Hp <= 0);
+    private void EnemyAct(Enemy enemy)
+    {
+        if (enemy.Hp <= 0) return;
+        enemy.TickDamage();
+        if (enemy.Hp <= 0) return;
+
+        var targets = players.Values.Where(p => p.Hp > 0).ToList();
+        if (targets.Count == 0) return;
+
+        PlayerState victim = targets[Random.Range(0, targets.Count)];
+        victim.DamageTaken += victim.Hit(enemy.Damage, Element.Neutral, enemy);
+
+        EnemyData data = enemyTypes[enemy.Type];
+        if (data.statusOnHit != StatusType.None)
+            victim.AddStatus(data.statusOnHit, data.statusAmount);
+
+        enemy.Bleed();
+        enemy.Fade();
+    }
+
+    private void CheckGameOver() =>
+        gameOver = enemies.All(e => e.Hp <= 0) || players.Values.All(p => p.Hp <= 0);
 
     private void StartTurn(PlayerState player)
     {
@@ -262,12 +294,10 @@ public class CombatManager : NetworkBehaviour
         player.Energy = MaxEnergy;
         player.Block = 0;
         player.Ended = false;
-        if (player.Hp <= 0)
-            return;
+        if (player.Hp <= 0) return;
 
         player.DamageTaken += player.TickDamage();
-        if (player.Hp > 0)
-            DrawCards(player, HandSize);
+        if (player.Hp > 0) DrawCards(player, HandSize);
     }
 
     private void DrawCards(PlayerState player, int count)
@@ -276,8 +306,7 @@ public class CombatManager : NetworkBehaviour
         {
             if (player.Draw.Count == 0)
             {
-                if (player.Discard.Count == 0)
-                    return;
+                if (player.Discard.Count == 0) return;
                 player.Draw.AddRange(player.Discard);
                 player.Discard.Clear();
                 Shuffle(player.Draw);
@@ -302,7 +331,8 @@ public class CombatManager : NetworkBehaviour
     {
         var player = players[id];
         bool locked = player.Ended || player.Hp <= 0 || gameOver;
-        ShowHandRpc(player.Hand.ToArray(), player.Energy, locked, RpcTarget.Single(id, RpcTargetUse.Temp));
+        ShowHandRpc(player.Hand.ToArray(), player.Energy, locked,
+            RpcTarget.Single(id, RpcTargetUse.Temp));
     }
 
     private void Broadcast()
@@ -313,51 +343,74 @@ public class CombatManager : NetworkBehaviour
             ids.Select(id => players[id].Hp).ToArray(),
             ids.Select(id => players[id].Block).ToArray(),
             ids.Select(id => players[id].Ended).ToArray(),
-            ids.SelectMany(id => players[id].Status).ToArray(),
-            enemy.Hp, enemy.MaxHp, enemyDamage, enemy.Status, gameOver);
+            ids.SelectMany(id => players[id].Status).ToArray());
+
+        ShowEnemiesRpc(
+            enemies.Select(e => e.Type).ToArray(),
+            enemies.Select(e => e.Hp).ToArray(),
+            enemies.Select(e => e.MaxHp).ToArray(),
+            enemies.Select(e => e.Damage).ToArray(),
+            enemies.SelectMany(e => e.Status).ToArray());
 
         if (gameOver)
-            ShowEndRpc(enemy.Hp <= 0, turn, ids,
+            ShowEndRpc(enemies.All(e => e.Hp <= 0), turn, ids,
                 ids.Select(id => players[id].DamageDealt).ToArray(),
                 ids.Select(id => players[id].HealingDone).ToArray(),
                 ids.Select(id => players[id].DamageTaken).ToArray(),
                 ids.Select(id => players[id].CardsPlayed).ToArray());
     }
 
-    private static string StatusText(int[] all, int start) => string.Join("  ", Enumerable.Range(0, Fighter.StatusCount).Where(s => all[start + s] > 0).Select(s => $"{(StatusType)s} {all[start + s]}"));
+    private static string StatusText(int[] all, int start) =>
+        string.Join("  ", Enumerable.Range(0, Fighter.StatusCount)
+            .Where(s => all[start + s] > 0)
+            .Select(s => $"{(StatusType)s} {all[start + s]}"));
 
     [Rpc(SendTo.ClientsAndHost)]
-    private void ShowBoardRpc(ulong[] ids, int[] hp, int[] block, bool[] ready, int[] statuses, int bossHp, int bossMaxHp, int bossDamage, int[] bossStatuses, bool over)
+    private void ShowBoardRpc(ulong[] ids, int[] hp, int[] block, bool[] ready, int[] statuses)
     {
         showIds = ids;
 
         for (int i = 0; i < playerButtons.Length; i++)
         {
             playerButtons[i].gameObject.SetActive(i < ids.Length);
-            if (i >= ids.Length)
-                continue;
+            if (i >= ids.Length) continue;
 
             string you = ids[i] == NetworkManager.LocalClientId ? " (You)" : "";
             string mark = ready[i] ? " <color=#7CFC7C>READY</color>" : "";
-            playerButtons[i].GetComponentInChildren<TMP_Text>().text = $"Player {i + 1}{you}{mark}\nHP {hp[i]}/{PlayerMaxHp}   Block {block[i]}\n" + StatusText(statuses, i * Fighter.StatusCount);
+            playerButtons[i].GetComponentInChildren<TMP_Text>().text =
+                $"Player {i + 1}{you}{mark}\nHP {hp[i]}/{PlayerMaxHp}   Block {block[i]}\n" +
+                StatusText(statuses, i * Fighter.StatusCount);
             playerHpFills[i].anchorMax = new Vector2((float)hp[i] / PlayerMaxHp, 1);
         }
-
-        enemyHpFill.anchorMax = new Vector2((float)bossHp / bossMaxHp, 1);
-        enemyButton.GetComponentInChildren<TMP_Text>().text = $"Slime\nHP {bossHp}/{bossMaxHp}\nAttack {bossDamage}\n" + StatusText(bossStatuses, 0);
-
-        if (over) floorText.text = bossHp <= 0 ? "VICTORY!" : "DEFEAT";
     }
 
     [Rpc(SendTo.ClientsAndHost)]
-    private void ShowEndRpc(bool won, int turns, ulong[] ids, int[] damage, int[] healing, int[] taken, int[] played)
+    private void ShowEnemiesRpc(int[] types, int[] hp, int[] maxHp, int[] damage, int[] statuses)
+    {
+        for (int i = 0; i < enemyButtons.Length; i++)
+        {
+            bool alive = i < types.Length && hp[i] > 0;
+            enemyButtons[i].gameObject.SetActive(alive);
+            if (!alive) continue;
+
+            enemyButtons[i].GetComponentInChildren<TMP_Text>().text =
+                $"{enemyTypes[types[i]].enemyName}\nHP {hp[i]}/{maxHp[i]}\nAttack {damage[i]}\n" +
+                StatusText(statuses, i * Fighter.StatusCount);
+            enemyHpFills[i].anchorMax = new Vector2((float)hp[i] / maxHp[i], 1);
+        }
+    }
+
+    [Rpc(SendTo.ClientsAndHost)]
+    private void ShowEndRpc(bool won, int turns, ulong[] ids,
+        int[] damage, int[] healing, int[] taken, int[] played)
     {
         var stats = ids.Select((id, i) =>
             $"Player {i + 1}{(id == NetworkManager.LocalClientId ? " (You)" : "")}\n\n" +
             $"Damage: {damage[i]}\nHealing: {healing[i]}\n" +
             $"Damage taken: {taken[i]}\nCards played: {played[i]}").ToArray();
 
-        endPanel.Show(won ? "VICTORY!" : "DEFEAT", $"Floor 1 / 6   ·   Turns: {turns}", stats);
+        floorText.text = won ? "VICTORY!" : "DEFEAT";
+        endPanel.Show(floorText.text, $"Floor 1 / 6   ·   Turns: {turns}", stats);
     }
 
     [Rpc(SendTo.SpecifiedInParams)]
@@ -367,15 +420,15 @@ public class CombatManager : NetworkBehaviour
         energyText.text = $"Energy {energy}/{MaxEnergy}";
         endTurnButton.interactable = !locked;
 
-        foreach (Transform child in hand)
-            Destroy(child.gameObject);
+        foreach (Transform child in hand) Destroy(child.gameObject);
 
         for (int i = 0; i < cards.Length; i++)
         {
             int index = i;
             CardData card = database.GetCard(cards[i]);
             CardView view = Instantiate(cardPrefab, hand);
-            ((RectTransform)view.transform).anchoredPosition = new Vector2((i - (cards.Length - 1) / 2f) * 175, 0);
+            ((RectTransform)view.transform).anchoredPosition =
+                new Vector2((i - (cards.Length - 1) / 2f) * 175, 0);
             view.Show(card);
 
             var button = view.GetComponent<Button>();
